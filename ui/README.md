@@ -1,0 +1,47 @@
+# UI 插件集合 / UI plugins
+
+`dsh-plugs/ui` 是 DSH 的 UI 插件集合：以单个 bundle 形式挂进 profile，向页面补充界面增强能力，后续会继续加入新的 UI 插件。
+
+**当前包含的插件：账户余额。** 它在输入框下方的统计行（页面底部、token 与缓存统计所在的一行）中新增一个钱包图标和账户余额；该行原有的「生成速度」「token 用量」以及上下文占用条保持不变，余额显示追加在它们之后。
+
+`dsh-plugs/ui` is a collection of UI plugins for DSH: one bundle installed into the profile that adds interface enhancements to the page, with more UI plugins to come.
+
+**Current plugin: account balance.** It adds a wallet reading with the DeepSeek account balance to the composer footer — the line at the bottom of the page that already shows generation speed, token usage, and the context meter. The existing readings stay untouched; the balance is appended after them.
+
+## 行为 / Behavior
+
+- 始终显示在统计行中。读取完成前、未登录或读取失败时显示短横线 `—`，鼠标悬停在余额上可以看到该状态的原因。
+- 打开页面立即读取一次；之后每分钟、窗口重新获得焦点或标签页重新可见时刷新，并且在每次回复结束后刷新一次。
+- 显示规则与设置页的「账户」页一致：保留两位小数、千分位、正数不足一分显示 `<¥0.01`，多币种用 `·` 分隔；赠送余额在悬停提示中列出。
+- 余额来自 DSH 账户登录本身使用的余额查询（`account/getBalance`），只读取余额，不读取头像、昵称等资料。
+- 未登录时会一直显示 `—`；在设置里登录 DeepSeek 账户后会自动变成实际余额。
+
+- Always visible in the footer. Until the first read lands, and while signed out or after a failed read, it shows a dash `—`; hovering the reading explains that state.
+- Reads once on load, then every minute, when the window regains focus or the tab becomes visible, and once after each reply finishes.
+- Formatting follows the Settings → Account page: two decimals with grouped digits, `<¥0.01` for a positive sub-cent amount, `·` between currencies, and bonus credit listed in the hover title.
+- Reads the same balance query the DSH account sign-in already uses (`account/getBalance`). Only the balance is read — no profile, avatar, or contact data.
+- It keeps showing `—` while signed out; signing in from Settings replaces it with the actual balance.
+
+## 可调项 / Tuning
+
+刷新间隔可以通过该插件行的 `refreshIntervalMs` 配置调整。取值会被限制在 15 000–1 800 000 毫秒之间，默认 60 000；修改后需要重新加载页面。
+
+The refresh cadence can be tuned with the row's `refreshIntervalMs` config. The value is clamped to 15 000–1 800 000 ms (default 60 000); reload the page after changing it.
+
+## 结构 / Structure
+
+- `index.js`：Host 半边，向浏览器半边发布本 bundle 的配置（目前是余额刷新周期）。
+- `client.js`：Client 半边，注册页面能力；新增 UI 插件时在这里追加实现。
+- `cordis.patch.yml`：profile 中插入的 bundle 行。
+- `locale/*.json`：插件标题、描述与界面文案。
+
+- `index.js`: the Host half; publishes this bundle's config to the browser half (currently the balance refresh cadence).
+- `client.js`: the Client half; registers page capabilities — new UI plugins are added here.
+- `cordis.patch.yml`: the bundle row inserted into the profile.
+- `locale/*.json`: plugin title, description and UI strings.
+
+## 关闭后 / When turned off
+
+停用该 bundle 会移除它当前提供的全部 UI 插件（目前是余额显示），不影响账户登录、模型请求或统计行中的其他读数。
+
+Disabling the bundle removes every UI plugin it currently provides (today: the balance reading); account sign-in, model requests, and the other footer readings are unaffected.
