@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "UI plugins",
-    "description": "A collection of UI plugins for DSH: interface enhancements added to the page, with more UI plugins to come. Currently it includes account balance — it shows your DeepSeek account balance in the composer footer, beside the token readings, and keeps it current: it refreshes every minute, when the window regains focus, and when a reply finishes. A dash means the balance could not be read or no account is signed in; the reading's hover title explains which. It reads only the balance, not your profile."
+    "description": "A collection of UI plugins for DSH: interface enhancements added to the page, with more UI plugins to come. Currently it includes account balance (the DeepSeek account balance in the composer footer, kept current and read-only) and delete session (a context-menu action that permanently removes the session's disk log; refused while the session is open, owned by another process, or has child sessions)."
   }
 }

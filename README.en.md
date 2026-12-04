@@ -10,7 +10,7 @@ Today it contains only the **UI extension plugin** (`ui/`); more capabilities wi
 
 | Directory | Package | Description | Status |
 |-----------|---------|-------------|--------|
-| [`ui/`](ui/) | `@local/account-balance` | DSH UI plugin collection; currently the account balance reading (composer footer), with more UI capabilities to come | Available |
+| [`ui/`](ui/) | `@local/account-balance` | DSH UI plugin collection; currently the account balance reading (composer footer) and a delete-session action in the session context menu (removes the on-disk log, irreversible), with more UI capabilities to come | Available |
 
 - Each plugin supplies its own display title and description through `locale/*.json`; see [`ui/README.md`](ui/README.md) (Chinese + English).
 

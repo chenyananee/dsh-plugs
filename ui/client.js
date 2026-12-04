@@ -28,6 +28,13 @@ window.__ModuleLoader__.load({
         loading: 'Reading the DeepSeek account balance',
         signedOut: 'Sign in to a DeepSeek account to show its balance',
         unavailable: 'The DeepSeek account balance is unavailable right now',
+        deleteMenu: 'Delete session',
+        deleteConfirm: 'Permanently delete "{title}" and its log? This cannot be undone.',
+        deleteDone: 'Session deleted',
+        deleteFailed: 'Could not delete the session',
+        deleteOpen: 'The session is open. Close it before deleting.',
+        deleteChildren: 'The session has child sessions. Delete them first.',
+        deleteOwned: 'Another process is using the session log.',
       },
       zh: {
         label: '余额',
@@ -36,7 +43,21 @@ window.__ModuleLoader__.load({
         loading: '正在读取 DeepSeek 账户余额',
         signedOut: '登录 DeepSeek 账户后显示余额',
         unavailable: '暂时无法获取 DeepSeek 账户余额',
+        deleteMenu: '删除会话',
+        deleteConfirm: '永久删除“{title}”及其日志？此操作不可恢复。',
+        deleteDone: '会话已删除',
+        deleteFailed: '删除会话失败',
+        deleteOpen: '会话正在打开，请先关闭再删除。',
+        deleteChildren: '会话有子会话，请先删除子会话。',
+        deleteOwned: '会话日志正被其他进程占用。',
       },
+    }
+
+    /** Host refusal codes worth their own localized message. */
+    const REFUSAL_KEYS = {
+      open: 'deleteOpen',
+      children: 'deleteChildren',
+      owned: 'deleteOwned',
     }
 
     const CURRENCY_SYMBOLS = { CNY: '¥', USD: '$' }
@@ -295,12 +316,57 @@ window.__ModuleLoader__.load({
       }, h(BalanceIcon, null), h('span', { style: READING_STYLE }, ...segments))
     }
 
+    /**
+     * Permanently delete one persisted Session after an explicit confirmation.
+     * The Host refuses open Sessions, Sessions with children, and logs another
+     * process owns; its refusal text becomes the failure notice.
+     */
+    async function deleteSession(ctx, t, target) {
+      const title = target.displayTitle || target.sessionId
+      if (!window.confirm(t('deleteConfirm', { title }))) return
+
+      let response
+      try {
+        response = await fetch('api/ui.deleteSession', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sessionId: target.sessionId }),
+        })
+      } catch {
+        ctx.contextMenus.notify(t('deleteFailed'), false)
+        return
+      }
+      if (!response.ok) {
+        const payload = await response.json().catch(() => undefined)
+        const key = REFUSAL_KEYS[payload?.code] ?? 'deleteFailed'
+        ctx.contextMenus.notify(t(key), false)
+        return
+      }
+      await ctx.sessions.refreshList()
+      ctx.contextMenus.notify(t('deleteDone'), true)
+    }
+
     return {
-      inject: ['slots', 'locale', 'remote.account'],
+      inject: ['slots', 'locale', 'remote.account', 'contextMenus', 'sessions'],
       apply(ctx) {
         const balance = createBalanceSource(ctx)
+        const t = ctx.locale.bind(NAMESPACE)
 
         ctx.effect(() => ctx.locale.register(NAMESPACE, DICTS), 'account-balance: dictionaries')
+
+        ctx.effect(() => ctx.contextMenus.register({
+          id: 'ui.session-delete',
+          target: 'session',
+          order: 650,
+          resolve: target => [{
+            id: 'delete',
+            label: t('deleteMenu'),
+            danger: true,
+            separatorBefore: true,
+            failureLabel: t('deleteFailed'),
+            run: () => deleteSession(ctx, t, target),
+          }],
+        }), 'ui: session delete menu')
 
         ctx.effect(() => {
           void balance.refresh()

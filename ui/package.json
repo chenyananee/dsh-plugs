@@ -1,9 +1,9 @@
 {
   "name": "@local/account-balance",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "A collection of UI plugins for DSH. Currently ships the DeepSeek account balance reading in the composer footer.",
+  "description": "A collection of UI plugins for DSH. Currently ships the DeepSeek account balance reading in the composer footer and a delete-session action in the session context menu.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -26,7 +26,9 @@
       "platform": "web",
       "immediately": true,
       "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-api-session-controller"
       ]
     }
   }
