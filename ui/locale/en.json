@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "UI plugins",
-    "description": "A collection of UI plugins for DSH: interface enhancements added to the page, with more UI plugins to come. Currently it includes account balance (the DeepSeek account balance in the composer footer, kept current and read-only) and delete session (a context-menu action that permanently removes the session's disk log; refused while the session is open, owned by another process, or has child sessions)."
+    "description": "A collection of UI plugins for DSH: interface enhancements added to the page, with more UI plugins to come. Currently it includes account balance: the DeepSeek account balance in the composer footer, kept current and read-only, shown in the theme's error colour when below 10."
   }
 }
