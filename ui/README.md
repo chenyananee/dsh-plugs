@@ -11,12 +11,14 @@
 ## 账户余额 / Account balance
 
 - 始终显示在统计行中。读取完成前、未登录或读取失败时显示短横线 `—`，鼠标悬停在余额上可以看到该状态的原因。
+- 低余额告警：任一显示中的币种余额低于 10 时，读数（钱包图标与文字）切换为主题的错误红色；恰好 10 或更高保持中性色。
 - 打开页面立即读取一次；之后每分钟、窗口重新获得焦点或标签页重新可见时刷新，并且在每次回复结束后刷新一次。
 - 显示规则与设置页的「账户」页一致：保留两位小数、千分位、正数不足一分显示 `<¥0.01`，多币种用 `·` 分隔；赠送余额在悬停提示中列出。
 - 余额来自 DSH 账户登录本身使用的余额查询（`account/getBalance`），只读取余额，不读取头像、昵称等资料。
 - 未登录时会一直显示 `—`；在设置里登录 DeepSeek 账户后会自动变成实际余额。
 
 - Always visible in the footer. Until the first read lands, and while signed out or after a failed read, it shows a dash `—`; hovering the reading explains that state.
+- Low-balance warning: when any displayed wallet is below 10, the reading (wallet icon and text) switches to the theme's error red; exactly 10 or more keeps the neutral colour.
 - Reads once on load, then every minute, when the window regains focus or the tab becomes visible, and once after each reply finishes.
 - Formatting follows the Settings → Account page: two decimals with grouped digits, `<¥0.01` for a positive sub-cent amount, `·` between currencies, and bonus credit listed in the hover title.
 - Reads the same balance query the DSH account sign-in already uses (`account/getBalance`). Only the balance is read — no profile, avatar, or contact data.

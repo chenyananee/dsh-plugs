@@ -19,6 +19,7 @@ window.__ModuleLoader__.load({
     const DOCK_SLOT = 'conversation.composer.dock'
     const FALLBACK_REFRESH_INTERVAL_MS = 60_000
     const MIN_REFRESH_INTERVAL_MS = 15_000
+    const LOW_BALANCE_THRESHOLD = 10
 
     const DICTS = {
       en: {
@@ -184,6 +185,12 @@ window.__ModuleLoader__.load({
           status: 'ready',
           readings: shown.map((wallet) => formatAmount(wallet.balance, wallet.currency)),
           bonus: useBonus ? '' : bonusWallets.map((wallet) => formatAmount(wallet.balance, wallet.currency)).join(' · '),
+          // With several currencies, any displayed wallet under the threshold
+          // marks the reading: the warning must not hide behind a healthy one.
+          low: shown.some((wallet) => {
+            const value = Number(wallet.balance)
+            return Number.isFinite(value) && value < LOW_BALANCE_THRESHOLD
+          }),
         })
       }
 
@@ -294,6 +301,16 @@ window.__ModuleLoader__.load({
         ? t('tooltip', { amount: amounts }) + (reading.bonus === '' ? '' : ` · ${t('bonus', { amount: reading.bonus })}`)
         : t(reading.status === 'loading' ? 'loading' : reading.status === 'signed-out' ? 'signedOut' : 'unavailable')
 
+      // A low reading turns the whole pill (icon included) to the theme's
+      // error colour; loading, signed-out and failed states keep the neutral
+      // colour because their dash is not a balance value.
+      const pillStyle = reading.low === true
+        ? { ...PILL_STYLE, color: 'var(--dsw-alias-state-error-primary)' }
+        : PILL_STYLE
+      const separatorStyle = reading.low === true
+        ? { ...SEPARATOR_STYLE, color: 'inherit' }
+        : SEPARATOR_STYLE
+
       const segments = []
       segments.push(`${t('label')} `)
       if (reading.readings.length === 0) {
@@ -301,7 +318,7 @@ window.__ModuleLoader__.load({
       } else {
         reading.readings.forEach((text, index) => {
           if (index > 0) {
-            segments.push(h('span', { key: `separator-${index}`, style: SEPARATOR_STYLE, 'aria-hidden': true }, '·'))
+            segments.push(h('span', { key: `separator-${index}`, style: separatorStyle, 'aria-hidden': true }, '·'))
           }
           segments.push(h('span', { key: `reading-${index}` }, text))
         })
@@ -309,10 +326,11 @@ window.__ModuleLoader__.load({
 
       return h('span', {
         'data-account-balance': '',
+        'data-account-balance-low': reading.low === true ? '' : undefined,
         role: 'img',
         'aria-label': title,
         title,
-        style: PILL_STYLE,
+        style: pillStyle,
       }, h(BalanceIcon, null), h('span', { style: READING_STYLE }, ...segments))
     }
 
